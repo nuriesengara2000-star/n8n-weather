@@ -1,0 +1,134 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0ca0d4d1-03f7-401a-88ba-9a7e5975587c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=43.25&longitude=76.95&current=temperature_2m,wind_speed_10m,precipitation,weather_code&timezone=Asia%2FAlmaty",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "159f41c3-c09b-4249-8c38-502653b0e224",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Using this weather data:\n{{ JSON.stringify($json) }}\n\nWrite a short friendly weather update for Almaty in English.\nInclude:\n- current temperature\n- wind speed\n- precipitation\n- simple advice for the day\n\nKeep it under 60 words."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "c982b717-1fb8-42c8-96ab-1cd007626e1b",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "L5bniEUJ1cIhROTw",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1341331686",
+        "text": "={{$json.output[0].content[0].text}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        16
+      ],
+      "id": "f8af5a04-1533-46a9-8044-a0bc3eda961d",
+      "name": "Send a text message",
+      "webhookId": "51b10eb4-308a-45aa-b1eb-77bfe6764ade",
+      "credentials": {
+        "telegramApi": {
+          "id": "vdHjj8Ng0i0FWjNe",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "40431d28-9022-4480-b259-267e29a2a7d0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab6790b5142a51bf7aa79d14bd70ec4b7a96500ce8b91adacb43fed18c1fd9ad"
+  },
+  "id": "f4RFQ5MRGbsgK0e0",
+  "tags": []
+}
